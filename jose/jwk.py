@@ -257,13 +257,8 @@ class ECKey(Key):
     SHA384 = hashlib.sha384
     SHA512 = hashlib.sha512
     valid_hash_algs = ALGORITHMS.EC
-
-    curve_map = {
-        SHA256: ecdsa.curves.NIST256p,
-        SHA384: ecdsa.curves.NIST384p,
-        SHA512: ecdsa.curves.NIST521p,
-    }
-
+    curve_map = {SHA256: ecdsa.curves.NIST256p, SHA384: ecdsa.curves.
+        NIST384p, SHA512: ecdsa.curves.NIST521p}
     prepared_key = None
     hash_alg = None
     curve = None
@@ -271,57 +266,74 @@ class ECKey(Key):
     def __init__(self, key, algorithm):
         if algorithm not in self.valid_hash_algs:
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
+        
         self.hash_alg = get_algorithm_object(algorithm)
-
-        self.curve = self.curve_map.get(self.hash_alg)
+        self.curve = self.curve_map[self.hash_alg]
 
         if isinstance(key, (ecdsa.SigningKey, ecdsa.VerifyingKey)):
             self.prepared_key = key
             return
 
         if isinstance(key, dict):
-            self.prepared_key = self._process_jwk(key)
+            self._process_jwk(key)
             return
 
         if isinstance(key, six.string_types):
             if isinstance(key, six.text_type):
                 key = key.encode('utf-8')
-
-            # Attempt to load key. We don't know if it's
-            # a Signing Key or a Verifying Key, so we try
-            # the Verifying Key first.
+            
             try:
-                key = ecdsa.VerifyingKey.from_pem(key)
-            except ecdsa.der.UnexpectedDER:
-                key = ecdsa.SigningKey.from_pem(key)
+                if b'-----BEGIN EC PRIVATE KEY-----' in key:
+                    self.prepared_key = ecdsa.SigningKey.from_pem(key)
+                elif b'-----BEGIN PUBLIC KEY-----' in key:
+                    self.prepared_key = ecdsa.VerifyingKey.from_pem(key)
+                else:
+                    # Try to load as DER format
+                    try:
+                        self.prepared_key = ecdsa.SigningKey.from_der(key)
+                    except:
+                        self.prepared_key = ecdsa.VerifyingKey.from_der(key)
             except Exception as e:
                 raise JWKError(e)
-
-            self.prepared_key = key
             return
 
-        raise JWKError('Unable to parse an ECKey from key: %s' % key)
+        raise JWKError('Unable to parse an EC_JWK from key: %s' % key)
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'EC':
-            raise JWKError("Incorrect key type.  Expected: 'EC', Recieved: %s" % jwk_dict.get('kty'))
+            raise JWKError("Incorrect key type.  Expected: 'EC', Received: %s" % jwk_dict.get('kty'))
 
         x = base64_to_long(jwk_dict.get('x'))
         y = base64_to_long(jwk_dict.get('y'))
-
-        if not ecdsa.ecdsa.point_is_valid(self.curve.generator, x, y):
-            raise JWKError("Point: %s, %s is not a valid point" % (x, y))
-
-        point = ecdsa.ellipticcurve.Point(self.curve.curve, x, y, self.curve.order)
-        verifying_key = ecdsa.keys.VerifyingKey.from_public_point(point, self.curve)
-
-        return verifying_key
+        
+        # Create point on curve
+        point = ecdsa.ellipticcurve.Point(self.curve.curve, x, y)
+        
+        # Check if we have a private key (d parameter)
+        if 'd' in jwk_dict:
+            d = base64_to_long(jwk_dict.get('d'))
+            self.prepared_key = ecdsa.SigningKey.from_secret_exponent(d, curve=self.curve)
+        else:
+            # Public key only
+            self.prepared_key = ecdsa.VerifyingKey.from_public_point(point, curve=self.curve)
 
     def sign(self, msg):
-        return self.prepared_key.sign(msg, hashfunc=self.hash_alg, sigencode=ecdsa.util.sigencode_string)
+        if not isinstance(self.prepared_key, ecdsa.SigningKey):
+            raise JWKError('Cannot sign with a public key')
+        
+        try:
+            return self.prepared_key.sign(msg, hashfunc=self.hash_alg, sigencode=ecdsa.util.sigencode_der)
+        except Exception as e:
+            raise JWKError(e)
 
     def verify(self, msg, sig):
+        if isinstance(self.prepared_key, ecdsa.SigningKey):
+            # Get the public key from the private key for verification
+            verifying_key = self.prepared_key.get_verifying_key()
+        else:
+            verifying_key = self.prepared_key
+
         try:
-            return self.prepared_key.verify(sig, msg, hashfunc=self.hash_alg, sigdecode=ecdsa.util.sigdecode_string)
-        except:
+            return verifying_key.verify(sig, msg, hashfunc=self.hash_alg, sigdecode=ecdsa.util.sigdecode_der)
+        except Exception:
             return False
