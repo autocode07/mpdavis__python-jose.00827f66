@@ -103,7 +103,7 @@ class Key(object):
         raise NotImplementedError()
 
 
-class HMACKey(Key):
+class HMACKey():
     """
     Performs signing and verification operations using HMAC
     and the specified hash function.
