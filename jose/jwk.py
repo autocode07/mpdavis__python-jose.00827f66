@@ -221,16 +221,6 @@ class RSAKey(Key):
         self.prepared_key = RSA.construct((n, e))
         return self.prepared_key
 
-    def _process_cert(self, key):
-        pemLines = key.replace(b' ', b'').split()
-        certDer = base64url_decode(b''.join(pemLines[1:-1]))
-        certSeq = DerSequence()
-        certSeq.decode(certDer)
-        tbsSeq = DerSequence()
-        tbsSeq.decode(certSeq[0])
-        self.prepared_key = RSA.importKey(tbsSeq[6])
-        return
-
     def sign(self, msg):
         try:
             return PKCS1_v1_5.new(self.prepared_key).sign(self.hash_alg.new(msg))
