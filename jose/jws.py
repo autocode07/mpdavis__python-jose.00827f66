@@ -251,7 +251,7 @@ def _verify_signature(signing_input, header, signature, key='', algorithms=None)
         if not alg:
             raise JWSError('No algorithm was specified in the JWS header.')
 
-        if algorithms is not None and alg not in algorithms:
+        if alg not in algorithms and algorithms is not None:
             raise JWSError('The specified alg value is not allowed')
 
         keys = _get_keys(key)
