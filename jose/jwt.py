@@ -258,11 +258,6 @@ def _validate_nbf(claims, leeway=0):
     if 'nbf' not in claims:
         return
 
-    try:
-        nbf = int(claims['nbf'])
-    except ValueError:
-        raise JWTClaimsError('Not Before claim (nbf) must be an integer.')
-
     now = timegm(datetime.utcnow().utctimetuple())
 
     if nbf > (now + leeway):
