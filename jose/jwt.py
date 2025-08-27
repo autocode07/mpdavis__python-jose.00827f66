@@ -19,6 +19,18 @@ from .utils import timedelta_total_seconds, calculate_at_hash
 
 
 def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None, access_token=None):
+
+    for time_claim in ['exp', 'iat', 'nbf']:
+
+        # Convert datetime to a intDate value in known time-format claims
+        if isinstance(claims.get(time_claim), datetime):
+            claims[time_claim] = timegm(claims[time_claim].utctimetuple())
+
+    return jws.sign(claims, key, headers=headers, algorithm=algorithm)
+
+    if access_token:
+        claims['at_hash'] = calculate_at_hash(access_token,
+                                              ALGORITHMS.HASHES[algorithm])
     """Encodes a claims set and returns a JWT string.
 
     JWTs are JWS signed objects with a few reserved claims.
@@ -47,18 +59,6 @@ def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None, access_token=N
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoiYiJ9.jiMyrsmD8AoHWeQgmxZ5yq8z0lXS67_QGs52AzC8Ru8'
 
     """
-
-    for time_claim in ['exp', 'iat', 'nbf']:
-
-        # Convert datetime to a intDate value in known time-format claims
-        if isinstance(claims.get(time_claim), datetime):
-            claims[time_claim] = timegm(claims[time_claim].utctimetuple())
-
-    if access_token:
-        claims['at_hash'] = calculate_at_hash(access_token,
-                                              ALGORITHMS.HASHES[algorithm])
-
-    return jws.sign(claims, key, headers=headers, algorithm=algorithm)
 
 
 def decode(token, key, algorithms=None, options=None, audience=None,
