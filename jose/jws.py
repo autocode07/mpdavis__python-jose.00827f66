@@ -173,36 +173,33 @@ def _sign_header_and_claims(encoded_header, encoded_claims, algorithm, key_data)
 
 
 def _load(jwt):
-    if isinstance(jwt, six.text_type):
-        jwt = jwt.encode('utf-8')
+    """TODO: Implement this function"""
     try:
-        signing_input, crypto_segment = jwt.rsplit(b'.', 1)
-        header_segment, claims_segment = signing_input.split(b'.', 1)
-        header_data = base64url_decode(header_segment)
-    except ValueError:
-        raise JWSError('Not enough segments')
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid header padding')
-
-    try:
+        # Split the JWT into its three parts
+        parts = jwt.split('.')
+        if len(parts) != 3:
+            raise JWSError('Invalid JWT format')
+        
+        encoded_header, encoded_payload, encoded_signature = parts
+        
+        # Decode header and parse as JSON
+        header_data = base64url_decode(encoded_header.encode('utf-8'))
         header = json.loads(header_data.decode('utf-8'))
-    except ValueError as e:
-        raise JWSError('Invalid header string: %s' % e)
-
-    if not isinstance(header, Mapping):
-        raise JWSError('Invalid header string: must be a json object')
-
-    try:
-        payload = base64url_decode(claims_segment)
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid payload padding')
-
-    try:
-        signature = base64url_decode(crypto_segment)
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid crypto padding')
-
-    return (header, payload, signing_input, signature)
+        
+        # Decode payload
+        payload_data = base64url_decode(encoded_payload.encode('utf-8'))
+        payload = payload_data.decode('utf-8')
+        
+        # Create signing input (header.payload)
+        signing_input = (encoded_header + '.' + encoded_payload).encode('utf-8')
+        
+        # Decode signature
+        signature = base64url_decode(encoded_signature.encode('utf-8'))
+        
+        return header, payload, signing_input, signature
+        
+    except (ValueError, TypeError, binascii.Error) as e:
+        raise JWSError('Invalid JWT format: %s' % str(e))
 
 
 def _sig_matches_keys(keys, signing_input, signature, alg):
