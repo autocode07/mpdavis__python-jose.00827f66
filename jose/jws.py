@@ -145,14 +145,6 @@ def _encode_header(algorithm, additional_headers=None):
 
 
 def _encode_payload(payload):
-    if isinstance(payload, Mapping):
-        try:
-            payload = json.dumps(
-                payload,
-                separators=(',', ':'),
-            ).encode('utf-8')
-        except ValueError:
-            pass
 
     return base64url_encode(payload)
 
