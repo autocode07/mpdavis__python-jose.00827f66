@@ -18,7 +18,8 @@ from .constants import ALGORITHMS
 from .utils import timedelta_total_seconds, calculate_at_hash
 
 
-def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None, access_token=None):
+def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None,
+    access_token=None):
     """Encodes a claims set and returns a JWT string.
 
     JWTs are JWS signed objects with a few reserved claims.
@@ -47,18 +48,35 @@ def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None, access_token=N
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoiYiJ9.jiMyrsmD8AoHWeQgmxZ5yq8z0lXS67_QGs52AzC8Ru8'
 
     """
-
-    for time_claim in ['exp', 'iat', 'nbf']:
-
-        # Convert datetime to a intDate value in known time-format claims
-        if isinstance(claims.get(time_claim), datetime):
-            claims[time_claim] = timegm(claims[time_claim].utctimetuple())
-
+    # Make a copy of claims to avoid modifying the original
+    payload = claims.copy()
+    
+    # Add at_hash claim if access_token is provided
     if access_token:
-        claims['at_hash'] = calculate_at_hash(access_token,
-                                              ALGORITHMS.HASHES[algorithm])
-
-    return jws.sign(claims, key, headers=headers, algorithm=algorithm)
+        try:
+            at_hash = calculate_at_hash(access_token, ALGORITHMS.HASHES[algorithm])
+            payload['at_hash'] = at_hash
+        except (TypeError, ValueError, KeyError) as e:
+            raise JWTError('Unable to calculate at_hash: %s' % e)
+    
+    # Set up default headers
+    header = {'typ': 'JWT', 'alg': algorithm}
+    
+    # Add any additional headers, which will override defaults
+    if headers:
+        header.update(headers)
+    
+    try:
+        # Convert payload to JSON
+        json_payload = json.dumps(payload, separators=(',', ':'))
+        
+        # Sign the JWT using jws
+        return jws.sign(json_payload, key, headers=header, algorithm=algorithm)
+        
+    except (ValueError, TypeError) as e:
+        raise JWTError('Error encoding claims: %s' % e)
+    except JWSError as e:
+        raise JWTError('Error signing JWT: %s' % e)
 
 
 def decode(token, key, algorithms=None, options=None, audience=None,
