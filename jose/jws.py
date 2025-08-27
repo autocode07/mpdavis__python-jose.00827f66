@@ -158,18 +158,21 @@ def _encode_payload(payload):
 
 
 def _sign_header_and_claims(encoded_header, encoded_claims, algorithm, key_data):
-    signing_input = b'.'.join([encoded_header, encoded_claims])
-    try:
-        key = jwk.construct(key_data, algorithm)
-        signature = key.sign(signing_input)
-    except Exception as e:
-        raise JWSError(e)
-
+    """TODO: Implement this function"""
+    # Create the signing input (header.claims)
+    signing_input = encoded_header + b'.' + encoded_claims
+    
+    # Construct the key using the JWK library
+    key = jwk.construct(key_data, algorithm)
+    
+    # Sign the signing input
+    signature = key.sign(signing_input)
+    
+    # Base64url encode the signature
     encoded_signature = base64url_encode(signature)
-
-    encoded_string = b'.'.join([encoded_header, encoded_claims, encoded_signature])
-
-    return encoded_string.decode('utf-8')
+    
+    # Return the complete JWS token
+    return signing_input + b'.' + encoded_signature
 
 
 def _load(jwt):
