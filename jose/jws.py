@@ -214,35 +214,11 @@ def _sig_matches_keys(keys, signing_input, signature, alg):
 
 
 def _get_keys(key):
-
-    try:
-        key = json.loads(key)
-    except Exception:
-        pass
-
-    # JWK Set per RFC 7517
-    if 'keys' in key:
-        return key['keys']
-
-    # Individual JWK per RFC 7517
-    elif 'kty' in key:
-        return (key,)
-
-    # Some other mapping. Firebase uses just dict of kid, cert pairs
-    elif isinstance(key, Mapping):
-        values = key.values()
-        if values:
-            return values
-        return (key,)
-
-    # Iterable but not text or mapping => list- or tuple-like
-    elif (isinstance(key, Iterable) and
-          not (isinstance(key, six.string_types) or isinstance(key, Mapping))):
+    """TODO: Implement this function"""
+    if isinstance(key, (list, tuple)) or (hasattr(key, '__iter__') and not isinstance(key, (six.binary_type, six.text_type))):
         return key
-
-    # Scalar value, wrap in tuple.
     else:
-        return (key,)
+        return [key]
 
 
 def _verify_signature(signing_input, header, signature, key='', algorithms=None):
