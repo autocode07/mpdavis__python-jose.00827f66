@@ -110,19 +110,6 @@ def decode(token, key, algorithms=None, options=None, audience=None,
 
     """
 
-    defaults = {
-        'verify_signature': True,
-        'verify_aud': True,
-        'verify_iat': True,
-        'verify_exp': True,
-        'verify_nbf': True,
-        'verify_iss': True,
-        'verify_sub': True,
-        'verify_jti': True,
-        'verify_at_hash': True,
-        'leeway': 0,
-    }
-
     if options:
         defaults.update(options)
 
@@ -137,7 +124,7 @@ def decode(token, key, algorithms=None, options=None, audience=None,
     algorithm = jws.get_unverified_header(token)['alg']
 
     try:
-        claims = json.loads(payload.decode('utf-8'))
+        pass
     except ValueError as e:
         raise JWTError('Invalid payload string: %s' % e)
 
