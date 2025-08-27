@@ -203,17 +203,15 @@ def get_unverified_claims(token):
         JWTError: If there is an exception decoding the token.
     """
     try:
-        claims = jws.get_unverified_claims(token)
-    except:
+        payload = jws.get_unverified_payload(token)
+        claims = json.loads(payload.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError) as e:
+        raise JWTError('Invalid payload string: %s' % e)
+    except Exception:
         raise JWTError('Error decoding token claims.')
 
-    try:
-        claims = json.loads(claims.decode('utf-8'))
-    except ValueError as e:
-        raise JWTError('Invalid claims string: %s' % e)
-
     if not isinstance(claims, Mapping):
-        raise JWTError('Invalid claims string: must be a json object')
+        raise JWTError('Invalid payload string: must be a json object')
 
     return claims
 
