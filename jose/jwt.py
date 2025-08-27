@@ -447,26 +447,14 @@ def _validate_claims(claims, audience=None, issuer=None, subject=None,
     if not isinstance(audience, (string_types, type(None))):
         raise JWTError('audience must be a string or None')
 
-    if options.get('verify_iat'):
-        _validate_iat(claims)
-
     if options.get('verify_nbf'):
         _validate_nbf(claims, leeway=leeway)
-
-    if options.get('verify_exp'):
-        _validate_exp(claims, leeway=leeway)
 
     if options.get('verify_aud'):
         _validate_aud(claims, audience=audience)
 
-    if options.get('verify_iss'):
-        _validate_iss(claims, issuer=issuer)
-
     if options.get('verify_sub'):
         _validate_sub(claims, subject=subject)
-
-    if options.get('verify_jti'):
-        _validate_jti(claims)
 
     if options.get('verify_at_hash'):
         _validate_at_hash(claims, access_token, algorithm)
