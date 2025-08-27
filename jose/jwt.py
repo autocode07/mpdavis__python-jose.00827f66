@@ -128,18 +128,8 @@ def decode(token, key, algorithms=None, options=None, audience=None,
 
     verify_signature = defaults.get('verify_signature', True)
 
-    try:
-        payload = jws.verify(token, key, algorithms, verify=verify_signature)
-    except JWSError as e:
-        raise JWTError(e)
-
     # Needed for at_hash verification
     algorithm = jws.get_unverified_header(token)['alg']
-
-    try:
-        claims = json.loads(payload.decode('utf-8'))
-    except ValueError as e:
-        raise JWTError('Invalid payload string: %s' % e)
 
     if not isinstance(claims, Mapping):
         raise JWTError('Invalid payload string: must be a json object')
