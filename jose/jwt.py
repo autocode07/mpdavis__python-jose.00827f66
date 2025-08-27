@@ -318,21 +318,24 @@ def _validate_aud(claims, audience=None):
         claims (dict): The claims dictionary to validate.
         audience (str): The audience that is verifying the token.
     """
-
     if 'aud' not in claims:
-        # if audience:
-        #     raise JWTError('Audience claim expected, but not in claims')
         return
-
-    audience_claims = claims['aud']
-    if isinstance(audience_claims, string_types):
-        audience_claims = [audience_claims]
-    if not isinstance(audience_claims, list):
-        raise JWTClaimsError('Invalid claim format in token')
-    if any(not isinstance(c, string_types) for c in audience_claims):
-        raise JWTClaimsError('Invalid claim format in token')
-    if audience not in audience_claims:
-        raise JWTClaimsError('Invalid audience')
+    
+    if audience is None:
+        return
+    
+    aud_claim = claims['aud']
+    
+    # Handle single string case
+    if isinstance(aud_claim, string_types):
+        if aud_claim != audience:
+            raise JWTClaimsError('Invalid audience')
+    # Handle array case
+    elif isinstance(aud_claim, list):
+        if audience not in aud_claim:
+            raise JWTClaimsError('Invalid audience')
+    else:
+        raise JWTClaimsError('Audience claim must be a string or array of strings')
 
 
 def _validate_iss(claims, issuer=None):
