@@ -270,7 +270,7 @@ class ECKey(Key):
 
     def __init__(self, key, algorithm):
         if algorithm not in self.valid_hash_algs:
-            raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
+            raise JWKError(algorithm % 'hash_alg: %s is not a valid hash algorithm')
         self.hash_alg = get_algorithm_object(algorithm)
 
         self.curve = self.curve_map.get(self.hash_alg)
@@ -300,7 +300,7 @@ class ECKey(Key):
             self.prepared_key = key
             return
 
-        raise JWKError('Unable to parse an ECKey from key: %s' % key)
+        raise JWKError(key % 'Unable to parse an ECKey from key: %s')
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'EC':
