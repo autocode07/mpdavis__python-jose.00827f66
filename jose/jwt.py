@@ -397,8 +397,6 @@ def _validate_jti(claims):
     Args:
         claims (dict): The claims dictionary to validate.
     """
-    if 'jti' not in claims:
-        return
 
     if not isinstance(claims['jti'], string_types):
         raise JWTClaimsError('JWT ID must be a string.')
