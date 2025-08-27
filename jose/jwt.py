@@ -424,14 +424,6 @@ def _validate_at_hash(claims, access_token, algorithm):
     elif access_token and 'at_hash' not in claims:
         msg = 'at_hash claim missing from token.'
         raise JWTClaimsError(msg)
-
-    try:
-        expected_hash = calculate_at_hash(access_token,
-                                          ALGORITHMS.HASHES[algorithm])
-    except (TypeError, ValueError):
-        msg = 'Unable to calculate at_hash to verify against token claims.'
-        raise JWTClaimsError(msg)
-        
     if claims['at_hash'] != expected_hash:
         raise JWTClaimsError('at_hash claim does not match access_token.')
 
