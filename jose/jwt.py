@@ -416,24 +416,16 @@ def _validate_at_hash(claims, access_token, algorithm):
         algorithm (str): The algorithm used to sign the JWT, as specified by
             the token headers.
     """
-    if 'at_hash' not in claims and not access_token:
+    if 'at_hash' not in claims:
         return
-    elif 'at_hash' in claims and not access_token:
-        msg = 'No access_token provided to compare against at_hash claim.'
-        raise JWTClaimsError(msg)
-    elif access_token and 'at_hash' not in claims:
-        msg = 'at_hash claim missing from token.'
-        raise JWTClaimsError(msg)
 
-    try:
-        expected_hash = calculate_at_hash(access_token,
-                                          ALGORITHMS.HASHES[algorithm])
-    except (TypeError, ValueError):
-        msg = 'Unable to calculate at_hash to verify against token claims.'
-        raise JWTClaimsError(msg)
-        
-    if claims['at_hash'] != expected_hash:
-        raise JWTClaimsError('at_hash claim does not match access_token.')
+    if not access_token:
+        raise JWTClaimsError('access_token is required when at_hash claim is present')
+
+    expected_at_hash = calculate_at_hash(access_token, ALGORITHMS.HASHES[algorithm])
+    
+    if claims['at_hash'] != expected_at_hash:
+        raise JWTClaimsError('Invalid at_hash claim')
 
 
 def _validate_claims(claims, audience=None, issuer=None, subject=None,
