@@ -179,17 +179,17 @@ class RSAKey(Key):
     hash_alg = None
 
     def __init__(self, key, algorithm):
-
         if algorithm not in self.valid_hash_algs:
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
+    
         self.hash_alg = get_algorithm_object(algorithm)
+
+        if isinstance(key, dict):
+            self.prepared_key = self._process_jwk(key)
+            return
 
         if isinstance(key, _RSAKey):
             self.prepared_key = key
-            return
-
-        if isinstance(key, dict):
-            self._process_jwk(key)
             return
 
         if isinstance(key, six.string_types):
@@ -197,19 +197,14 @@ class RSAKey(Key):
                 key = key.encode('utf-8')
 
             if key.startswith(b'-----BEGIN CERTIFICATE-----'):
-                try:
-                    self._process_cert(key)
-                except Exception as e:
-                    raise JWKError(e)
+                self._process_cert(key)
                 return
 
-            try:
+            if key.startswith(b'-----BEGIN PUBLIC KEY-----') or key.startswith(b'-----BEGIN RSA PRIVATE KEY-----'):
                 self.prepared_key = RSA.importKey(key)
-            except Exception as e:
-                raise JWKError(e)
-            return
+                return
 
-        raise JWKError('Unable to parse an RSA_JWK from key: %s' % key)
+        raise JWKError('Unable to parse an RSA key from key: %s' % key)
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'RSA':
