@@ -215,11 +215,6 @@ def _sig_matches_keys(keys, signing_input, signature, alg):
 
 def _get_keys(key):
 
-    try:
-        key = json.loads(key)
-    except Exception:
-        pass
-
     # JWK Set per RFC 7517
     if 'keys' in key:
         return key['keys']
