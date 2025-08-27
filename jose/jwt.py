@@ -437,36 +437,43 @@ def _validate_at_hash(claims, access_token, algorithm):
 
 
 def _validate_claims(claims, audience=None, issuer=None, subject=None,
-                     algorithm=None, access_token=None, options=None):
-
+    algorithm=None, access_token=None, options=None):
+    """Validates JWT claims based on the provided options.
+    
+    Args:
+        claims (dict): The claims dictionary to validate.
+        audience (str): The intended audience of the token.
+        issuer (str or iterable): Acceptable value(s) for the issuer of the token.
+        subject (str): The subject of the token.
+        algorithm (str): The algorithm used to sign the JWT.
+        access_token (str): An access token to validate against at_hash claim.
+        options (dict): A dictionary of options for validation steps.
+    """
+    if options is None:
+        options = {}
+    
     leeway = options.get('leeway', 0)
-
-    if isinstance(leeway, timedelta):
-        leeway = timedelta_total_seconds(leeway)
-
-    if not isinstance(audience, (string_types, type(None))):
-        raise JWTError('audience must be a string or None')
-
-    if options.get('verify_iat'):
+    
+    if options.get('verify_iat', True):
         _validate_iat(claims)
-
-    if options.get('verify_nbf'):
+    
+    if options.get('verify_nbf', True):
         _validate_nbf(claims, leeway=leeway)
-
-    if options.get('verify_exp'):
+    
+    if options.get('verify_exp', True):
         _validate_exp(claims, leeway=leeway)
-
-    if options.get('verify_aud'):
+    
+    if options.get('verify_aud', True) and audience is not None:
         _validate_aud(claims, audience=audience)
-
-    if options.get('verify_iss'):
+    
+    if options.get('verify_iss', True):
         _validate_iss(claims, issuer=issuer)
-
-    if options.get('verify_sub'):
+    
+    if options.get('verify_sub', True):
         _validate_sub(claims, subject=subject)
-
-    if options.get('verify_jti'):
+    
+    if options.get('verify_jti', True):
         _validate_jti(claims)
-
-    if options.get('verify_at_hash'):
+    
+    if options.get('verify_at_hash', True):
         _validate_at_hash(claims, access_token, algorithm)
