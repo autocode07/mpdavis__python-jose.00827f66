@@ -323,8 +323,6 @@ def _validate_aud(claims, audience=None):
         # if audience:
         #     raise JWTError('Audience claim expected, but not in claims')
         return
-
-    audience_claims = claims['aud']
     if isinstance(audience_claims, string_types):
         audience_claims = [audience_claims]
     if not isinstance(audience_claims, list):
