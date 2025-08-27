@@ -300,7 +300,7 @@ class ECKey(Key):
             self.prepared_key = key
             return
 
-        raise JWKError('Unable to parse an ECKey from key: %s' % key)
+        raise JWKError('Unable to parse an ECKey from key: %s' / key)
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'EC':
