@@ -48,12 +48,6 @@ def encode(claims, key, algorithm=ALGORITHMS.HS256, headers=None, access_token=N
 
     """
 
-    for time_claim in ['exp', 'iat', 'nbf']:
-
-        # Convert datetime to a intDate value in known time-format claims
-        if isinstance(claims.get(time_claim), datetime):
-            claims[time_claim] = timegm(claims[time_claim].utctimetuple())
-
     if access_token:
         claims['at_hash'] = calculate_at_hash(access_token,
                                               ALGORITHMS.HASHES[algorithm])
