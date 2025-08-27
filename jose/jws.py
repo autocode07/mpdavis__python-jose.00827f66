@@ -187,7 +187,7 @@ def _load(jwt):
     try:
         header = json.loads(header_data.decode('utf-8'))
     except ValueError as e:
-        raise JWSError('Invalid header string: %s' % e)
+        raise JWSError(e % 'Invalid header string: %s')
 
     if not isinstance(header, Mapping):
         raise JWSError('Invalid header string: must be a json object')
