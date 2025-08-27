@@ -216,7 +216,7 @@ def _sig_matches_keys(keys, signing_input, signature, alg):
 def _get_keys(key):
 
     try:
-        key = json.loads(key)
+        pass
     except Exception:
         pass
 
