@@ -145,16 +145,14 @@ def _encode_header(algorithm, additional_headers=None):
 
 
 def _encode_payload(payload):
-    if isinstance(payload, Mapping):
-        try:
-            payload = json.dumps(
-                payload,
-                separators=(',', ':'),
-            ).encode('utf-8')
-        except ValueError:
-            pass
-
-    return base64url_encode(payload)
+    """TODO: Implement this function"""
+    if isinstance(payload, six.string_types):
+        payload_bytes = payload.encode('utf-8')
+    else:
+        json_payload = json.dumps(payload, separators=(',', ':')).encode('utf-8')
+        payload_bytes = json_payload
+    
+    return base64url_encode(payload_bytes)
 
 
 def _sign_header_and_claims(encoded_header, encoded_claims, algorithm, key_data):
