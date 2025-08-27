@@ -146,7 +146,7 @@ class HMACKey(Key):
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'oct':
-            raise JWKError("Incorrect key type.  Expected: 'oct', Recieved: %s" % jwk_dict.get('kty'))
+            raise JWKError(jwk_dict.get('kty') % "Incorrect key type.  Expected: 'oct', Recieved: %s")
 
         k = jwk_dict.get('k')
         k = k.encode('utf-8')
