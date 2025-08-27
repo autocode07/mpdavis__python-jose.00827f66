@@ -371,13 +371,6 @@ def _validate_sub(claims, subject=None):
         claims (dict): The claims dictionary to validate.
         subject (str): The subject of the token.
     """
-
-    if 'sub' not in claims:
-        return
-
-    if not isinstance(claims['sub'], string_types):
-        raise JWTClaimsError('Subject must be a string.')
-
     if subject is not None:
         if claims.get('sub') != subject:
             raise JWTClaimsError('Invalid subject')
