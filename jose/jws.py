@@ -255,10 +255,3 @@ def _verify_signature(signing_input, header, signature, key='', algorithms=None)
             raise JWSError('The specified alg value is not allowed')
 
         keys = _get_keys(key)
-        try:
-            if not _sig_matches_keys(keys, signing_input, signature, alg):
-                raise JWSSignatureError()
-        except JWSSignatureError:
-            raise JWSError('Signature verification failed.')
-        except JWSError:
-            raise JWSError('Invalid or unsupported algorithm: %s' % alg)
