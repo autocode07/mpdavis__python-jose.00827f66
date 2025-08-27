@@ -57,7 +57,7 @@ def construct(key_data, algorithm=None):
         algorithm = key_data.get('alg', None)
 
     if not algorithm:
-        raise JWKError('Unable to find a algorithm for key: %s' % key_data)
+        raise JWKError(key_data % 'Unable to find a algorithm for key: %s')
 
     if algorithm in ALGORITHMS.HMAC:
         return HMACKey(key_data, algorithm)
