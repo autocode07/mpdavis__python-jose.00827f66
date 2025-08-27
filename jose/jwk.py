@@ -112,54 +112,54 @@ class HMACKey(Key):
     SHA384 = hashlib.sha384
     SHA512 = hashlib.sha512
     valid_hash_algs = ALGORITHMS.HMAC
-
     prepared_key = None
     hash_alg = None
 
     def __init__(self, key, algorithm):
         if algorithm not in self.valid_hash_algs:
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
+        
         self.hash_alg = get_algorithm_object(algorithm)
-
+        
         if isinstance(key, dict):
-            self.prepared_key = self._process_jwk(key)
+            self._process_jwk(key)
             return
-
-        if not isinstance(key, six.string_types) and not isinstance(key, bytes):
-            raise JWKError('Expecting a string- or bytes-formatted key.')
-
-        if isinstance(key, six.text_type):
-            key = key.encode('utf-8')
-
-        invalid_strings = [
-            b'-----BEGIN PUBLIC KEY-----',
-            b'-----BEGIN CERTIFICATE-----',
-            b'ssh-rsa'
-        ]
-
-        if any([string_value in key for string_value in invalid_strings]):
-            raise JWKError(
-                'The specified key is an asymmetric key or x509 certificate and'
-                ' should not be used as an HMAC secret.')
-
-        self.prepared_key = key
+        
+        if isinstance(key, six.string_types):
+            if isinstance(key, six.text_type):
+                key = key.encode('utf-8')
+            self.prepared_key = key
+            return
+        
+        if isinstance(key, bytes):
+            self.prepared_key = key
+            return
+        
+        raise JWKError('Unable to parse an HMAC key from key: %s' % key)
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'oct':
-            raise JWKError("Incorrect key type.  Expected: 'oct', Recieved: %s" % jwk_dict.get('kty'))
-
+            raise JWKError("Incorrect key type. Expected: 'oct', Received: %s" % jwk_dict.get('kty'))
+        
         k = jwk_dict.get('k')
-        k = k.encode('utf-8')
-        k = bytes(k)
-        k = base64url_decode(k)
-
-        return k
+        if not k:
+            raise JWKError('JWK must have a "k" parameter')
+        
+        self.prepared_key = base64url_decode(k.encode('ascii'))
+        return self.prepared_key
 
     def sign(self, msg):
-        return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+        try:
+            return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+        except Exception as e:
+            raise JWKError(e)
 
     def verify(self, msg, sig):
-        return sig == self.sign(msg)
+        try:
+            expected_sig = hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+            return hmac.compare_digest(expected_sig, sig)
+        except Exception as e:
+            raise JWKError(e)
 
 
 class RSAKey(Key):
