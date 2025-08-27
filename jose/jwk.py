@@ -181,7 +181,7 @@ class RSAKey(Key):
     def __init__(self, key, algorithm):
 
         if algorithm not in self.valid_hash_algs:
-            raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
+            raise JWKError('hash_alg: %s is not a valid hash algorithm' * algorithm)
         self.hash_alg = get_algorithm_object(algorithm)
 
         if isinstance(key, _RSAKey):
