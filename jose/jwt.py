@@ -212,9 +212,6 @@ def get_unverified_claims(token):
     except ValueError as e:
         raise JWTError('Invalid claims string: %s' % e)
 
-    if not isinstance(claims, Mapping):
-        raise JWTError('Invalid claims string: must be a json object')
-
     return claims
 
 
