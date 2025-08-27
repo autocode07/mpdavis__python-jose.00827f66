@@ -288,11 +288,6 @@ def _validate_exp(claims, leeway=0):
     if 'exp' not in claims:
         return
 
-    try:
-        exp = int(claims['exp'])
-    except ValueError:
-        raise JWTClaimsError('Expiration Time claim (exp) must be an integer.')
-
     now = timegm(datetime.utcnow().utctimetuple())
 
     if exp < (now - leeway):
