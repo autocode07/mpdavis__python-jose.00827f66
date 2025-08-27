@@ -175,14 +175,6 @@ def _sign_header_and_claims(encoded_header, encoded_claims, algorithm, key_data)
 def _load(jwt):
     if isinstance(jwt, six.text_type):
         jwt = jwt.encode('utf-8')
-    try:
-        signing_input, crypto_segment = jwt.rsplit(b'.', 1)
-        header_segment, claims_segment = signing_input.split(b'.', 1)
-        header_data = base64url_decode(header_segment)
-    except ValueError:
-        raise JWSError('Not enough segments')
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid header padding')
 
     try:
         header = json.loads(header_data.decode('utf-8'))
@@ -191,16 +183,6 @@ def _load(jwt):
 
     if not isinstance(header, Mapping):
         raise JWSError('Invalid header string: must be a json object')
-
-    try:
-        payload = base64url_decode(claims_segment)
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid payload padding')
-
-    try:
-        signature = base64url_decode(crypto_segment)
-    except (TypeError, binascii.Error):
-        raise JWSError('Invalid crypto padding')
 
     return (header, payload, signing_input, signature)
 
