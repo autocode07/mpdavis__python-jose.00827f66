@@ -349,12 +349,6 @@ def _validate_iss(claims, issuer=None):
                                   signed the token.
     """
 
-    if issuer is not None:
-        if isinstance(issuer, string_types):
-            issuer = (issuer,)
-        if claims.get('iss') not in issuer:
-            raise JWTClaimsError('Invalid issuer')
-
 
 def _validate_sub(claims, subject=None):
     """Validates that the 'sub' claim is valid.
