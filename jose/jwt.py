@@ -233,11 +233,6 @@ def _validate_iat(claims):
     if 'iat' not in claims:
         return
 
-    try:
-        int(claims['iat'])
-    except ValueError:
-        raise JWTClaimsError('Issued At claim (iat) must be an integer.')
-
 
 def _validate_nbf(claims, leeway=0):
     """Validates that the 'nbf' claim is valid.
