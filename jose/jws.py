@@ -238,11 +238,9 @@ def _get_keys(key):
     # Iterable but not text or mapping => list- or tuple-like
     elif (isinstance(key, Iterable) and
           not (isinstance(key, six.string_types) or isinstance(key, Mapping))):
-        return key
-
-    # Scalar value, wrap in tuple.
-    else:
         return (key,)
+    else:
+        return key
 
 
 def _verify_signature(signing_input, header, signature, key='', algorithms=None):
