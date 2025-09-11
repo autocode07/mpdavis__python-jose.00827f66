@@ -116,6 +116,17 @@ class HMACKey(Key):
     prepared_key = None
     hash_alg = None
 
+    def _process_jwk(self, jwk_dict):
+        if not jwk_dict.get('kty') == 'oct':
+            raise JWKError("Incorrect key type.  Expected: 'oct', Recieved: %s" % jwk_dict.get('kty'))
+
+        k = jwk_dict.get('k')
+        k = k.encode('utf-8')
+        k = bytes(k)
+        k = base64url_decode(k)
+
+        return k
+
     def __init__(self, key, algorithm):
         if algorithm not in self.valid_hash_algs:
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
@@ -143,17 +154,6 @@ class HMACKey(Key):
                 ' should not be used as an HMAC secret.')
 
         self.prepared_key = key
-
-    def _process_jwk(self, jwk_dict):
-        if not jwk_dict.get('kty') == 'oct':
-            raise JWKError("Incorrect key type.  Expected: 'oct', Recieved: %s" % jwk_dict.get('kty'))
-
-        k = jwk_dict.get('k')
-        k = k.encode('utf-8')
-        k = bytes(k)
-        k = base64url_decode(k)
-
-        return k
 
     def sign(self, msg):
         return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
