@@ -178,6 +178,22 @@ class RSAKey(Key):
     prepared_key = None
     hash_alg = None
 
+    def sign(self, msg):
+        try:
+            return PKCS1_v1_5.new(self.prepared_key).sign(self.hash_alg.new(msg))
+        except Exception as e:
+            raise JWKError(e)
+
+    def _process_cert(self, key):
+        pemLines = key.replace(b' ', b'').split()
+        certDer = base64url_decode(b''.join(pemLines[1:-1]))
+        certSeq = DerSequence()
+        certSeq.decode(certDer)
+        tbsSeq = DerSequence()
+        tbsSeq.decode(certSeq[0])
+        self.prepared_key = RSA.importKey(tbsSeq[6])
+        return
+
     def __init__(self, key, algorithm):
 
         if algorithm not in self.valid_hash_algs:
@@ -211,6 +227,12 @@ class RSAKey(Key):
 
         raise JWKError('Unable to parse an RSA_JWK from key: %s' % key)
 
+    def verify(self, msg, sig):
+        try:
+            return PKCS1_v1_5.new(self.prepared_key).verify(self.hash_alg.new(msg), sig)
+        except Exception as e:
+            raise JWKError(e)
+
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'RSA':
             raise JWKError("Incorrect key type.  Expected: 'RSA', Recieved: %s" % jwk_dict.get('kty'))
@@ -220,28 +242,6 @@ class RSAKey(Key):
 
         self.prepared_key = RSA.construct((n, e))
         return self.prepared_key
-
-    def _process_cert(self, key):
-        pemLines = key.replace(b' ', b'').split()
-        certDer = base64url_decode(b''.join(pemLines[1:-1]))
-        certSeq = DerSequence()
-        certSeq.decode(certDer)
-        tbsSeq = DerSequence()
-        tbsSeq.decode(certSeq[0])
-        self.prepared_key = RSA.importKey(tbsSeq[6])
-        return
-
-    def sign(self, msg):
-        try:
-            return PKCS1_v1_5.new(self.prepared_key).sign(self.hash_alg.new(msg))
-        except Exception as e:
-            raise JWKError(e)
-
-    def verify(self, msg, sig):
-        try:
-            return PKCS1_v1_5.new(self.prepared_key).verify(self.hash_alg.new(msg), sig)
-        except Exception as e:
-            raise JWKError(e)
 
 
 class ECKey(Key):
