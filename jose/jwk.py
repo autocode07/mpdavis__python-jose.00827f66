@@ -244,7 +244,7 @@ class RSAKey(Key):
             raise JWKError(e)
 
 
-class ECKey(Key):
+class ECKey():
     """
     Performs signing and verification operations using
     ECDSA and the specified hash function
