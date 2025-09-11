@@ -89,7 +89,7 @@ def get_unverified_header(token):
     Raises:
         JWSError: If there is an exception decoding the token.
     """
-    header, claims, signing_input, signature = _load(token)
+    header, payload, signing_input, signature = _load(token)
     return header
 
 
