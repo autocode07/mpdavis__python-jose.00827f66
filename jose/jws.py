@@ -68,12 +68,15 @@ def verify(token, key, algorithms, verify=True):
         >>> jws.verify(token, 'secret', algorithms='HS256')
 
     """
-
     header, payload, signing_input, signature = _load(token)
-
+    
+    # Convert algorithms to list if it's a string
+    if isinstance(algorithms, six.string_types):
+        algorithms = [algorithms]
+    
     if verify:
         _verify_signature(signing_input, header, signature, key, algorithms)
-
+    
     return payload
 
 
