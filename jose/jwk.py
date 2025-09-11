@@ -202,11 +202,6 @@ class RSAKey(Key):
                 except Exception as e:
                     raise JWKError(e)
                 return
-
-            try:
-                self.prepared_key = RSA.importKey(key)
-            except Exception as e:
-                raise JWKError(e)
             return
 
         raise JWKError('Unable to parse an RSA_JWK from key: %s' % key)
