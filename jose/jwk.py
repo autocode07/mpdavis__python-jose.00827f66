@@ -279,27 +279,6 @@ class ECKey(Key):
             self.prepared_key = key
             return
 
-        if isinstance(key, dict):
-            self.prepared_key = self._process_jwk(key)
-            return
-
-        if isinstance(key, six.string_types):
-            if isinstance(key, six.text_type):
-                key = key.encode('utf-8')
-
-            # Attempt to load key. We don't know if it's
-            # a Signing Key or a Verifying Key, so we try
-            # the Verifying Key first.
-            try:
-                key = ecdsa.VerifyingKey.from_pem(key)
-            except ecdsa.der.UnexpectedDER:
-                key = ecdsa.SigningKey.from_pem(key)
-            except Exception as e:
-                raise JWKError(e)
-
-            self.prepared_key = key
-            return
-
         raise JWKError('Unable to parse an ECKey from key: %s' % key)
 
     def _process_jwk(self, jwk_dict):
