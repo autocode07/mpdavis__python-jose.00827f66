@@ -159,7 +159,9 @@ class HMACKey(Key):
         return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
 
     def verify(self, msg, sig):
-        return sig == self.sign(msg)
+        """TODO: Implement this function"""
+        expected_sig = hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+        return hmac.compare_digest(expected_sig, sig)
 
 
 class RSAKey(Key):
