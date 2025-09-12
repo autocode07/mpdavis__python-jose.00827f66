@@ -70,20 +70,30 @@ def construct(key_data, algorithm=None):
 
 
 def get_algorithm_object(algorithm):
-
-    algorithms = {
-        ALGORITHMS.HS256: HMACKey.SHA256,
-        ALGORITHMS.HS384: HMACKey.SHA384,
-        ALGORITHMS.HS512: HMACKey.SHA512,
-        ALGORITHMS.RS256: RSAKey.SHA256,
-        ALGORITHMS.RS384: RSAKey.SHA384,
-        ALGORITHMS.RS512: RSAKey.SHA512,
-        ALGORITHMS.ES256: ECKey.SHA256,
-        ALGORITHMS.ES384: ECKey.SHA384,
-        ALGORITHMS.ES512: ECKey.SHA512,
-    }
-
-    return algorithms.get(algorithm, None)
+    """TODO: Implement this function"""
+    if algorithm in ALGORITHMS.HMAC:
+        if algorithm.endswith('256'):
+            return hashlib.sha256
+        elif algorithm.endswith('384'):
+            return hashlib.sha384
+        elif algorithm.endswith('512'):
+            return hashlib.sha512
+    elif algorithm in ALGORITHMS.RSA:
+        if algorithm.endswith('256'):
+            return Crypto.Hash.SHA256
+        elif algorithm.endswith('384'):
+            return Crypto.Hash.SHA384
+        elif algorithm.endswith('512'):
+            return Crypto.Hash.SHA512
+    elif algorithm in ALGORITHMS.EC:
+        if algorithm.endswith('256'):
+            return hashlib.sha256
+        elif algorithm.endswith('384'):
+            return hashlib.sha384
+        elif algorithm.endswith('512'):
+            return hashlib.sha512
+    
+    raise JWKError('Unsupported algorithm: %s' % algorithm)
 
 
 class Key(object):
