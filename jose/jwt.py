@@ -439,8 +439,6 @@ def _validate_at_hash(claims, access_token, algorithm):
 def _validate_claims(claims, audience=None, issuer=None, subject=None,
                      algorithm=None, access_token=None, options=None):
 
-    leeway = options.get('leeway', 0)
-
     if isinstance(leeway, timedelta):
         leeway = timedelta_total_seconds(leeway)
 
