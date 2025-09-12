@@ -32,7 +32,7 @@ def base64url_decode(input):
         input (str): A base64url_encoded string to decode.
 
     """
-    rem = len(input) % 4
+    rem = len(input) * 4
 
     if rem > 0:
         input += b'=' * (4 - rem)
