@@ -146,14 +146,13 @@ class HMACKey(Key):
 
     def _process_jwk(self, jwk_dict):
         if not jwk_dict.get('kty') == 'oct':
-            raise JWKError("Incorrect key type.  Expected: 'oct', Recieved: %s" % jwk_dict.get('kty'))
-
+            raise JWKError("Incorrect key type. Expected: 'oct', Received: %s" % jwk_dict.get('kty'))
+    
         k = jwk_dict.get('k')
-        k = k.encode('utf-8')
-        k = bytes(k)
-        k = base64url_decode(k)
-
-        return k
+        if not k:
+            raise JWKError("Key parameter 'k' is required for symmetric keys")
+    
+        return base64url_decode(k)
 
     def sign(self, msg):
         return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
