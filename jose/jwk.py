@@ -94,13 +94,16 @@ class Key(object):
     hash_alg = None
 
     def _process_jwk(self, jwk_dict):
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        raise NotImplementedError
 
     def sign(self, msg):
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        raise NotImplementedError
 
     def verify(self, msg, sig):
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        raise NotImplementedError
 
 
 class HMACKey(Key):

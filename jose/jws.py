@@ -111,20 +111,9 @@ def get_unverified_headers(token):
     return get_unverified_header(token)
 
 
-def get_unverified_claims(token):
-    """Returns the decoded claims without verification of any kind.
-
-    Args:
-        token (str): A signed JWS to decode the headers from.
-
-    Returns:
-        str: The str representation of the token claims.
-
-    Raises:
-        JWSError: If there is an exception decoding the token.
-    """
+def get_unverified_header(token):
     header, claims, signing_input, signature = _load(token)
-    return claims
+    return header
 
 
 def _encode_header(algorithm, additional_headers=None):
