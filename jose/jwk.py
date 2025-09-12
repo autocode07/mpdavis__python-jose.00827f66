@@ -100,7 +100,8 @@ class Key(object):
         raise NotImplementedError()
 
     def verify(self, msg, sig):
-        raise NotImplementedError()
+        """TODO: Implement this function"""
+        pass
 
 
 class HMACKey(Key):
