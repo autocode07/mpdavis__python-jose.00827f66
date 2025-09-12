@@ -245,20 +245,23 @@ def _get_keys(key):
         return (key,)
 
 
-def _verify_signature(signing_input, header, signature, key='', algorithms=None):
-
-        alg = header.get('alg')
-        if not alg:
-            raise JWSError('No algorithm was specified in the JWS header.')
-
-        if algorithms is not None and alg not in algorithms:
-            raise JWSError('The specified alg value is not allowed')
-
-        keys = _get_keys(key)
-        try:
-            if not _sig_matches_keys(keys, signing_input, signature, alg):
-                raise JWSSignatureError()
-        except JWSSignatureError:
-            raise JWSError('Signature verification failed.')
-        except JWSError:
-            raise JWSError('Invalid or unsupported algorithm: %s' % alg)
+def _verify_signature(signing_input, header, signature, key='', algorithms=None
+    ):
+    """TODO: Implement this function"""
+    alg = header.get('alg')
+    
+    if not alg:
+        raise JWSError('No algorithm specified in header')
+    
+    if algorithms is None:
+        algorithms = ALGORITHMS.SUPPORTED
+    elif isinstance(algorithms, six.string_types):
+        algorithms = [algorithms]
+    
+    if alg not in algorithms:
+        raise JWSError('Algorithm %s not in allowed algorithms: %s' % (alg, algorithms))
+    
+    keys = _get_keys(key)
+    
+    if not _sig_matches_keys(keys, signing_input, signature, alg):
+        raise JWSSignatureError('Signature verification failed')
