@@ -37,15 +37,10 @@ def sign(payload, key, headers=None, algorithm=ALGORITHMS.HS256):
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoiYiJ9.jiMyrsmD8AoHWeQgmxZ5yq8z0lXS67_QGs52AzC8Ru8'
 
     """
-
-    if algorithm not in ALGORITHMS.SUPPORTED:
-        raise JWSError('Algorithm %s not supported.' % algorithm)
-
-    encoded_header = _encode_header(algorithm, additional_headers=headers)
+    encoded_header = _encode_header(algorithm, headers)
     encoded_payload = _encode_payload(payload)
-    signed_output = _sign_header_and_claims(encoded_header, encoded_payload, algorithm, key)
-
-    return signed_output
+    
+    return _sign_header_and_claims(encoded_header, encoded_payload, algorithm, key)
 
 
 def verify(token, key, algorithms, verify=True):
@@ -68,12 +63,15 @@ def verify(token, key, algorithms, verify=True):
         >>> jws.verify(token, 'secret', algorithms='HS256')
 
     """
-
     header, payload, signing_input, signature = _load(token)
-
+    
+    # Convert algorithms to list if it's a string
+    if isinstance(algorithms, six.string_types):
+        algorithms = [algorithms]
+    
     if verify:
         _verify_signature(signing_input, header, signature, key, algorithms)
-
+    
     return payload
 
 
