@@ -159,7 +159,9 @@ class HMACKey(Key):
         return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
 
     def verify(self, msg, sig):
-        return sig == self.sign(msg)
+        """TODO: Implement this function"""
+        expected_sig = hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+        return hmac.compare_digest(expected_sig, sig)
 
 
 class RSAKey(Key):
@@ -322,6 +324,12 @@ class ECKey(Key):
 
     def verify(self, msg, sig):
         try:
-            return self.prepared_key.verify(sig, msg, hashfunc=self.hash_alg, sigdecode=ecdsa.util.sigdecode_string)
+            # If we have a signing key, get the verifying key
+            if isinstance(self.prepared_key, ecdsa.SigningKey):
+                verifying_key = self.prepared_key.get_verifying_key()
+            else:
+                verifying_key = self.prepared_key
+        
+            return verifying_key.verify(sig, msg, hashfunc=self.hash_alg)
         except:
             return False
