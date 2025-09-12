@@ -128,19 +128,13 @@ def get_unverified_claims(token):
 
 
 def _encode_header(algorithm, additional_headers=None):
-    header = {
-        "typ": "JWT",
-        "alg": algorithm
-    }
-
+    """TODO: Implement this function"""
+    header = {'alg': algorithm}
+    
     if additional_headers:
         header.update(additional_headers)
-
-    json_header = json.dumps(
-        header,
-        separators=(',', ':'),
-    ).encode('utf-8')
-
+    
+    json_header = json.dumps(header, separators=(',', ':')).encode('utf-8')
     return base64url_encode(json_header)
 
 
