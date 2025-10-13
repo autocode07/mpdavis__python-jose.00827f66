@@ -276,7 +276,6 @@ class ECKey(Key):
         self.curve = self.curve_map.get(self.hash_alg)
 
         if isinstance(key, (ecdsa.SigningKey, ecdsa.VerifyingKey)):
-            self.prepared_key = key
             return
 
         if isinstance(key, dict):
@@ -285,7 +284,7 @@ class ECKey(Key):
 
         if isinstance(key, six.string_types):
             if isinstance(key, six.text_type):
-                key = key.encode('utf-8')
+                pass
 
             # Attempt to load key. We don't know if it's
             # a Signing Key or a Verifying Key, so we try
@@ -293,7 +292,7 @@ class ECKey(Key):
             try:
                 key = ecdsa.VerifyingKey.from_pem(key)
             except ecdsa.der.UnexpectedDER:
-                key = ecdsa.SigningKey.from_pem(key)
+                pass
             except Exception as e:
                 raise JWKError(e)
 
