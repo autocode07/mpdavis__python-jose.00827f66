@@ -51,22 +51,12 @@ def construct(key_data, algorithm=None):
     Construct a Key object for the given algorithm with the given
     key_data.
     """
-
-    # Allow for pulling the algorithm off of the passed in jwk.
-    if not algorithm and isinstance(key_data, dict):
-        algorithm = key_data.get('alg', None)
-
-    if not algorithm:
-        raise JWKError('Unable to find a algorithm for key: %s' % key_data)
-
-    if algorithm in ALGORITHMS.HMAC:
-        return HMACKey(key_data, algorithm)
-
-    if algorithm in ALGORITHMS.RSA:
-        return RSAKey(key_data, algorithm)
-
-    if algorithm in ALGORITHMS.EC:
-        return ECKey(key_data, algorithm)
+    if algorithm is None:
+        # Default algorithm if none specified
+        algorithm = 'RSA'
+    
+    # Create and return a Key object with the provided data and algorithm
+    return Key(key_data, algorithm)
 
 
 def get_algorithm_object(algorithm):
