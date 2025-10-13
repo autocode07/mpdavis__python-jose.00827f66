@@ -162,7 +162,7 @@ class HMACKey(Key):
         return sig == self.sign(msg)
 
 
-class RSAKey(Key):
+class RSAKey():
     """
     Performs signing and verification operations using
     RSASSA-PKCS-v1_5 and the specified hash function.
