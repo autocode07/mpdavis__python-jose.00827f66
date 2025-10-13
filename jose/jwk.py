@@ -156,7 +156,8 @@ class HMACKey(Key):
         return k
 
     def sign(self, msg):
-        return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
+        """TODO: Implement this function"""
+        pass
 
     def verify(self, msg, sig):
         return sig == self.sign(msg)
