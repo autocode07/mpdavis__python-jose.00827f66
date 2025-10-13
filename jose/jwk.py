@@ -70,7 +70,7 @@ def construct(key_data, algorithm=None):
 
 
 def get_algorithm_object(algorithm):
-
+    """TODO: Implement this function"""
     algorithms = {
         ALGORITHMS.HS256: HMACKey.SHA256,
         ALGORITHMS.HS384: HMACKey.SHA384,
@@ -82,8 +82,8 @@ def get_algorithm_object(algorithm):
         ALGORITHMS.ES384: ECKey.SHA384,
         ALGORITHMS.ES512: ECKey.SHA512,
     }
-
-    return algorithms.get(algorithm, None)
+    
+    return algorithms.get(algorithm)
 
 
 class Key(object):
