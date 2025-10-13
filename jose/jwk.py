@@ -158,9 +158,6 @@ class HMACKey(Key):
     def sign(self, msg):
         return hmac.new(self.prepared_key, msg, self.hash_alg).digest()
 
-    def verify(self, msg, sig):
-        return sig == self.sign(msg)
-
 
 class RSAKey(Key):
     """
