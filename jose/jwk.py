@@ -268,6 +268,15 @@ class ECKey(Key):
     hash_alg = None
     curve = None
 
+    def verify(self, msg, sig):
+        try:
+            return self.prepared_key.verify(sig, msg, hashfunc=self.hash_alg, sigdecode=ecdsa.util.sigdecode_string)
+        except:
+            return False
+
+    def sign(self, msg):
+        return self.prepared_key.sign(msg, hashfunc=self.hash_alg, sigencode=ecdsa.util.sigencode_string)
+
     def __init__(self, key, algorithm):
         if algorithm not in self.valid_hash_algs:
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
@@ -316,12 +325,3 @@ class ECKey(Key):
         verifying_key = ecdsa.keys.VerifyingKey.from_public_point(point, self.curve)
 
         return verifying_key
-
-    def sign(self, msg):
-        return self.prepared_key.sign(msg, hashfunc=self.hash_alg, sigencode=ecdsa.util.sigencode_string)
-
-    def verify(self, msg, sig):
-        try:
-            return self.prepared_key.verify(sig, msg, hashfunc=self.hash_alg, sigdecode=ecdsa.util.sigdecode_string)
-        except:
-            return False
