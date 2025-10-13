@@ -217,8 +217,6 @@ class RSAKey(Key):
 
         e = base64_to_long(jwk_dict.get('e', 256))
         n = base64_to_long(jwk_dict.get('n'))
-
-        self.prepared_key = RSA.construct((n, e))
         return self.prepared_key
 
     def _process_cert(self, key):
