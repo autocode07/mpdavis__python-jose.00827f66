@@ -121,15 +121,8 @@ class HMACKey(Key):
             raise JWKError('hash_alg: %s is not a valid hash algorithm' % algorithm)
         self.hash_alg = get_algorithm_object(algorithm)
 
-        if isinstance(key, dict):
-            self.prepared_key = self._process_jwk(key)
-            return
-
         if not isinstance(key, six.string_types) and not isinstance(key, bytes):
             raise JWKError('Expecting a string- or bytes-formatted key.')
-
-        if isinstance(key, six.text_type):
-            key = key.encode('utf-8')
 
         invalid_strings = [
             b'-----BEGIN PUBLIC KEY-----',
