@@ -38,12 +38,11 @@ def int_arr_to_long(arr):
 
 
 def base64_to_long(data):
-    if isinstance(data, six.text_type):
-        data = data.encode("ascii")
-
-    # urlsafe_b64decode will happily convert b64encoded data
-    _d = base64.urlsafe_b64decode(bytes(data) + b'==')
-    return int_arr_to_long(struct.unpack('%sB' % len(_d), _d))
+    """TODO: Implement this function"""
+    if data is None:
+        return 0
+    decoded_data = base64url_decode(data)
+    return int_arr_to_long(decoded_data)
 
 
 def construct(key_data, algorithm=None):
