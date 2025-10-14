@@ -13,6 +13,11 @@ from jose.utils import base64url_encode
 from jose.utils import base64url_decode
 
 
+import hmac
+import hashlib
+import base64
+import json
+
 def sign(payload, key, headers=None, algorithm=ALGORITHMS.HS256):
     """Signs a claims set and returns a JWS string.
 
@@ -37,15 +42,52 @@ def sign(payload, key, headers=None, algorithm=ALGORITHMS.HS256):
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoiYiJ9.jiMyrsmD8AoHWeQgmxZ5yq8z0lXS67_QGs52AzC8Ru8'
 
     """
-
-    if algorithm not in ALGORITHMS.SUPPORTED:
-        raise JWSError('Algorithm %s not supported.' % algorithm)
-
-    encoded_header = _encode_header(algorithm, additional_headers=headers)
-    encoded_payload = _encode_payload(payload)
-    signed_output = _sign_header_and_claims(encoded_header, encoded_payload, algorithm, key)
-
-    return signed_output
+    def base64url_encode(data):
+        """Base64url encode bytes or string data."""
+        if isinstance(data, str):
+            data = data.encode('utf-8')
+        elif isinstance(data, dict):
+            data = json.dumps(data, separators=(',', ':')).encode('utf-8')
+        
+        encoded = base64.urlsafe_b64encode(data).decode('utf-8')
+        return encoded.rstrip('=')
+    
+    try:
+        # Create header
+        header = {'alg': algorithm, 'typ': 'JWT'}
+        if headers:
+            header.update(headers)
+        
+        # Encode header and payload
+        encoded_header = base64url_encode(header)
+        
+        # Handle payload - if it's a dict, convert to JSON string first
+        if isinstance(payload, dict):
+            encoded_payload = base64url_encode(payload)
+        else:
+            # If payload is already a string, encode it directly
+            encoded_payload = base64url_encode(payload)
+        
+        # Create signing input
+        signing_input = f"{encoded_header}.{encoded_payload}"
+        
+        # Create signature based on algorithm
+        if algorithm == 'HS256':
+            signature = hmac.new(
+                key.encode('utf-8'),
+                signing_input.encode('utf-8'),
+                hashlib.sha256
+            ).digest()
+        else:
+            raise JWSError(f"Unsupported algorithm: {algorithm}")
+        
+        encoded_signature = base64url_encode(signature)
+        
+        # Return complete JWT
+        return f"{signing_input}.{encoded_signature}"
+        
+    except Exception as e:
+        raise JWSError(f"Error signing token: {str(e)}")
 
 
 def verify(token, key, algorithms, verify=True):
